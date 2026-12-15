@@ -12,6 +12,7 @@ export const firebaseConfig = {
 // 2) GM이 후보 날짜 범위와 시간대(시 단위, 24시간제)를 정합니다.
 export const SESSION = {
   id: "void-main",
+  players: 4, // 세션에 필요한 PL 수. 이 인원이 모두 가능한 시간을 "가능한 시간"으로 표시
   dates: dateRange("2026-12-19", "2027-03-31"),
   hours: Array.from({ length: 24 }, (_, i) => i), // 0~23시
 };

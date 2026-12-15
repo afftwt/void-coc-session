@@ -1,5 +1,5 @@
 import { SESSION } from "./config.js";
-import { buildSlots, tally, allAvailable, normalizeName } from "./schedule-logic.js";
+import { buildSlots, tally, availableFor, normalizeName } from "./schedule-logic.js";
 
 const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -145,7 +145,7 @@ export function renderSchedule(root, deps) {
   function renderHeat() {
     const t = tally(responses);
     const total = responses.length;
-    const everyone = new Set(allAvailable(responses, slotKeys));
+    const everyone = new Set(availableFor(responses, slotKeys, SESSION.players));
     for (const td of heatWrap.querySelectorAll("td.heat-cell")) {
       const names = t.get(td.dataset.slot) || [];
       td.textContent = names.length ? String(names.length) : "";
@@ -153,9 +153,9 @@ export function renderSchedule(root, deps) {
       td.classList.toggle("all", everyone.has(td.dataset.slot));
     }
     allBox.textContent = "";
-    allBox.append(el("h3", {}, `전원 가능한 시간 (응답 ${total}명)`));
+    allBox.append(el("h3", {}, `${SESSION.players}명 모두 가능한 시간 (응답 ${total}명)`));
     if (!everyone.size) {
-      allBox.append(el("p", {}, total ? "아직 전원이 가능한 시간이 없어요." : "아직 응답이 없어요."));
+      allBox.append(el("p", {}, total < SESSION.players ? `아직 ${SESSION.players}명이 모두 응답하지 않았어요.` : `${SESSION.players}명이 모두 가능한 시간이 아직 없어요.`));
     } else {
       const ul = el("ul", { class: "chips" });
       for (const k of slotKeys.filter((k) => everyone.has(k))) {

@@ -33,3 +33,10 @@ export function dateRange(start, end) {
   }
   return out;
 }
+
+// 슬롯별 가능 인원이 needed명 이상인 슬롯만 반환. needed <= 0 이거나 응답이 부족하면 [].
+export function availableFor(responses, slotKeys, needed) {
+  if (!(needed > 0)) return [];
+  const t = tally(responses);
+  return slotKeys.filter((k) => (t.get(k) || []).length >= needed);
+}
