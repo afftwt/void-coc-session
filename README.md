@@ -7,7 +7,7 @@
 `index.html`에서 `[GM이 작성]`이라고 적힌 부분을 수정하세요. 스포일러는 넣지 마세요(저장소가 공개일 수 있습니다).
 
 ## 2. 일정 후보 정하기
-`js/config.js`의 `SESSION`에서 날짜 범위(`dateRange("시작","끝")`)와 시간대(`hours`, 24시간제)를 수정합니다.
+`js/config.js`의 `SESSION`에서 날짜 범위(`dateRange("시작","끝")`)와 시간대(`hours`, 기본 0~23시 전체)를 수정합니다.
 
 ## 3. Firebase 설정 (무료, 약 5분)
 1. https://console.firebase.google.com 에서 **프로젝트 추가** (Analytics는 꺼도 됩니다).

@@ -13,5 +13,5 @@ export const firebaseConfig = {
 export const SESSION = {
   id: "void-main",
   dates: dateRange("2026-12-19", "2027-01-01"),
-  hours: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+  hours: Array.from({ length: 24 }, (_, i) => i), // 0~23시
 };
