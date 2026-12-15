@@ -5,7 +5,7 @@ const V = "10.14.1";
 let ctx = null;
 
 export function isConfigured() {
-  return firebaseConfig.apiKey !== "YOUR_API_KEY";
+  return !String(firebaseConfig.apiKey).startsWith("YOUR_");
 }
 
 async function load() {
