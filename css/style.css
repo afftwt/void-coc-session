@@ -92,3 +92,8 @@ h3{margin:14px 0 6px;color:var(--navy)}
 .lc-meta{margin-top:8px;font-size:.78rem;color:var(--steel);font-weight:700}
 .lc-del{position:absolute;top:6px;right:6px;width:28px;height:28px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;cursor:pointer;line-height:1}
 .lc-del:hover{background:var(--orange);color:#fff}
+/* 코코포리아 바로가기 */
+.cta{display:flex;flex-direction:column;gap:2px;margin:0 0 20px;padding:14px 18px;background:var(--orange);color:#fff;border:3px solid var(--navy);box-shadow:5px 5px 0 var(--navy);text-decoration:none;transform:skewX(-4deg)}
+.cta:hover,.cta:focus-visible{background:#ff6a33;outline:3px solid var(--navy);outline-offset:2px}
+.cta-label{font-size:.8rem;font-weight:800;letter-spacing:.1em;opacity:.95}
+.cta-title{font-size:1.25rem;font-weight:800}
