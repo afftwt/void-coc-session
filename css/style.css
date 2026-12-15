@@ -50,3 +50,28 @@ h3{margin:14px 0 6px;color:var(--navy)}
 .pageinfo{font-size:.9rem;text-align:center}
 .monthrow{margin:6px 0}
 .monthsel{font:inherit;font-weight:800;padding:8px 10px;border:2px solid var(--navy);background:#fff;color:var(--navy)}
+/* 개요 */
+.subtitle{margin:-4px 0 12px;font-weight:800;color:var(--steel)}
+.quote{margin:12px 0 6px;padding:12px 16px;background:var(--navy);color:#fff;border-left:8px solid var(--orange);font-weight:700}
+.quote p{margin:0}
+.credit{margin:6px 0 18px;font-size:.9rem;color:var(--steel);font-weight:700}
+.sec{margin:26px 0 10px;font-size:1.25rem}
+.card.warn{border-color:var(--orange);border-width:3px}
+.card p:first-of-type{margin-top:0}
+.incidents{margin:8px 0;padding-left:0;list-style:none}
+.incidents li{background:var(--navy);color:#fff;padding:6px 12px;margin-bottom:6px;font-weight:700}
+.ho-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.ho h3{margin:0 0 4px;color:var(--navy);font-size:1.05rem}
+.tag{display:inline-block;background:var(--orange);color:#fff;padding:0 8px;margin-right:6px;transform:skewX(-8deg);font-weight:800}
+.cond{margin:0 0 8px;font-weight:800;color:var(--steel);font-size:.9rem}
+.group{margin:18px 0 6px;color:var(--orange);font-size:1rem;letter-spacing:.05em}
+.acc{background:#fff;border:2px solid var(--steel);margin-bottom:8px}
+.acc summary{cursor:pointer;padding:10px 14px;font-weight:800;color:var(--navy);list-style:none}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::before{content:"▶";display:inline-block;margin-right:8px;color:var(--orange);font-size:.8em;transition:transform .15s}
+.acc[open] summary::before{transform:rotate(90deg)}
+.acc summary:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+.acc>:not(summary){margin-left:14px;margin-right:14px}
+.acc>:last-child{margin-bottom:14px}
+.law h4{margin:12px 14px 4px;color:var(--navy)}
+.law p{margin:6px 0}
