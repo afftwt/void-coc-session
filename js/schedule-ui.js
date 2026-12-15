@@ -42,24 +42,55 @@ export function renderSchedule(root, deps) {
   const who = el("div", { class: "who" }, "칸에 마우스를 올리거나 누르면 가능한 사람이 표시됩니다.");
   const allBox = el("div");
 
+  const PAGE = 7;
+  const wide = window.matchMedia("(min-width: 800px)");
+  let page = 0;
+  const pageCount = () => (wide.matches ? 1 : Math.ceil(SESSION.dates.length / PAGE));
+  const visibleDates = () => (wide.matches ? SESSION.dates : SESSION.dates.slice(page * PAGE, page * PAGE + PAGE));
+
+  // 시간이 세로, 날짜가 가로
   function buildTable(isHeat) {
     const t = el("table", { class: "slots" + (isHeat ? " heat" : "") });
+    const dates = visibleDates();
     const head = el("tr", {}, el("th", { class: "rowh" }, ""));
-    for (const h of SESSION.hours) head.append(el("th", {}, hourLabel(h)));
+    for (const d of dates) head.append(el("th", {}, dateLabel(d).replace("(", "\n(")));
     t.append(head);
-    for (const d of SESSION.dates) {
-      const tr = el("tr", {}, el("th", { class: "rowh" }, dateLabel(d)));
-      for (const h of SESSION.hours) {
-        const key = `${d}@${h}`;
-        tr.append(el("td", { class: isHeat ? "heat-cell" : "cell", "data-slot": key }));
+    for (const h of SESSION.hours) {
+      const tr = el("tr", {}, el("th", { class: "rowh" }, hourLabel(h)));
+      for (const d of dates) {
+        tr.append(el("td", { class: isHeat ? "heat-cell" : "cell", "data-slot": `${d}@${h}` }));
       }
       t.append(tr);
     }
     return t;
   }
 
-  const editTable = buildTable(false);
-  const heatTable = buildTable(true);
+  const editWrap = el("div", { class: "gridwrap" });
+  const heatWrap = el("div", { class: "gridwrap" });
+  const pager = el("div", { class: "pager" });
+  const prevBtn = el("button", { class: "btn secondary", type: "button" }, "◀ 이전");
+  const nextBtn = el("button", { class: "btn secondary", type: "button" }, "다음 ▶");
+  const pageInfo = el("span", { class: "pageinfo" });
+  pager.append(prevBtn, pageInfo, nextBtn);
+
+  function renderTables() {
+    const n = pageCount();
+    page = Math.min(page, n - 1);
+    editWrap.textContent = "";
+    heatWrap.textContent = "";
+    editWrap.append(buildTable(false));
+    heatWrap.append(buildTable(true));
+    const ds = visibleDates();
+    pageInfo.textContent = `${dateLabel(ds[0])} ~ ${dateLabel(ds[ds.length - 1])}`;
+    pager.hidden = n <= 1;
+    prevBtn.disabled = page === 0;
+    nextBtn.disabled = page >= n - 1;
+    applySelectionToGrid();
+    renderHeat();
+  }
+  prevBtn.addEventListener("click", () => { page--; renderTables(); });
+  nextBtn.addEventListener("click", () => { page++; renderTables(); });
+  wide.addEventListener("change", renderTables);
 
   // ----- 내 선택 격자 (클릭 토글 + 마우스 드래그) -----
   let dragMode = null;
@@ -70,7 +101,7 @@ export function renderSchedule(root, deps) {
     td.classList.toggle("on", on);
     td.setAttribute("aria-pressed", String(on));
   }
-  editTable.addEventListener("pointerdown", (e) => {
+  editWrap.addEventListener("pointerdown", (e) => {
     const td = e.target.closest("td.cell");
     if (!td) return;
     if (e.pointerType === "mouse") {
@@ -79,21 +110,21 @@ export function renderSchedule(root, deps) {
       e.preventDefault();
     }
   });
-  editTable.addEventListener("pointerover", (e) => {
+  editWrap.addEventListener("pointerover", (e) => {
     if (dragMode === null) return;
     const td = e.target.closest("td.cell");
     if (td) setCell(td, dragMode);
   });
   window.addEventListener("pointerup", () => (dragMode = null));
   // 터치/키보드: 클릭으로 토글 (마우스는 pointerdown에서 이미 처리)
-  editTable.addEventListener("click", (e) => {
+  editWrap.addEventListener("click", (e) => {
     if (e.pointerType === "mouse") return;
     const td = e.target.closest("td.cell");
     if (td) setCell(td, !selected.has(td.dataset.slot));
   });
 
   function applySelectionToGrid() {
-    for (const td of editTable.querySelectorAll("td.cell")) {
+    for (const td of editWrap.querySelectorAll("td.cell")) {
       td.classList.toggle("on", selected.has(td.dataset.slot));
     }
   }
@@ -103,7 +134,7 @@ export function renderSchedule(root, deps) {
     const t = tally(responses);
     const total = responses.length;
     const everyone = new Set(allAvailable(responses, slotKeys));
-    for (const td of heatTable.querySelectorAll("td.heat-cell")) {
+    for (const td of heatWrap.querySelectorAll("td.heat-cell")) {
       const names = t.get(td.dataset.slot) || [];
       td.textContent = names.length ? String(names.length) : "";
       td.style.background = total && names.length ? `rgba(244,86,28,${0.15 + 0.85 * (names.length / total)})` : "";
@@ -130,11 +161,11 @@ export function renderSchedule(root, deps) {
     who.textContent = `${dateLabel(d)} ${hourLabel(Number(h))} — 가능: ${names.join(", ") || "없음"}` +
       (absent.length ? ` / 불가: ${absent.join(", ")}` : "");
   }
-  heatTable.addEventListener("pointerover", (e) => {
+  heatWrap.addEventListener("pointerover", (e) => {
     const td = e.target.closest("td.heat-cell");
     if (td) showWho(td);
   });
-  heatTable.addEventListener("click", (e) => {
+  heatWrap.addEventListener("click", (e) => {
     const td = e.target.closest("td.heat-cell");
     if (td) showWho(td);
   });
@@ -180,13 +211,14 @@ export function renderSchedule(root, deps) {
     el("p", {}, "닉네임을 입력하고 참가 가능한 칸을 눌러 표시한 뒤 저장하세요. (마우스는 드래그로 여러 칸 선택)"),
     el("div", { class: "sched-controls" }, nameInput, saveBtn, delBtn),
     status,
-    el("div", { class: "gridwrap" }, editTable),
+    pager,
+    editWrap,
     el("h2", {}, "모두의 일정"),
     who,
-    el("div", { class: "gridwrap" }, heatTable),
+    heatWrap,
     allBox
   );
-  renderHeat();
+  renderTables();
   subscribe((rs) => {
     responses = rs.slice().sort((a, b) => a.name.localeCompare(b.name));
     renderHeat();

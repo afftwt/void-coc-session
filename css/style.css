@@ -29,10 +29,11 @@ footer{text-align:center;padding:16px;font-size:.85rem;color:var(--navy)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .status{min-height:1.4em;font-weight:600}
 .gridwrap{overflow-x:auto;margin:10px 0 18px;border:2px solid var(--navy);background:#fff;touch-action:pan-x pan-y}
-table.slots{border-collapse:collapse;min-width:100%;user-select:none;-webkit-user-select:none}
-.slots th,.slots td{border:1px solid #c9d3d9;text-align:center;padding:0;min-width:40px;height:38px;font-size:.8rem}
+table.slots{border-collapse:collapse;width:100%;table-layout:fixed;user-select:none;-webkit-user-select:none}
+.slots th,.slots td{border:1px solid #c9d3d9;text-align:center;padding:0;min-width:0;height:28px;font-size:.72rem}
 .slots th{background:var(--navy);color:#fff;position:sticky;top:0;font-weight:700;padding:0 4px}
-.slots th.rowh{position:sticky;left:0;z-index:2;white-space:nowrap;padding:0 8px}
+.slots th{white-space:pre-line;line-height:1.2;padding:3px 0}
+.slots th.rowh{position:sticky;left:0;z-index:2;white-space:nowrap;padding:0 2px;width:44px}
 .slots td.cell{cursor:pointer;touch-action:manipulation}
 .slots td.on{background:var(--orange);color:#fff;font-weight:800}
 .heat td{font-weight:800;color:var(--ink)}
@@ -41,3 +42,9 @@ table.slots{border-collapse:collapse;min-width:100%;user-select:none;-webkit-use
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
 .chips li{background:var(--navy);color:#fff;padding:3px 10px;font-weight:700}
 h3{margin:14px 0 6px;color:var(--navy)}
+
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.pager[hidden]{display:none}
+.pageinfo{font-weight:800;color:var(--navy)}
+.pager .btn{padding:6px 10px;white-space:nowrap}
+.pageinfo{font-size:.9rem;text-align:center}
