@@ -1,6 +1,9 @@
-:root{--yellow:#ebe400;--orange:#f4561c;--steel:#3a6178;--navy:#12384f;--ink:#0d2230;--paper:#fffde0}
+/* 폰트: 큰 글씨=에이투지체, 작은 글씨=Pretendard */
+@font-face{font-family:"A2z";font-weight:700;font-style:normal;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/2601-6@1.0/%EC%97%90%EC%9D%B4%ED%88%AC%EC%A7%80%EC%B2%B4-7Bold.woff2") format("woff2")}
+@font-face{font-family:"A2z";font-weight:800;font-style:normal;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/2601-6@1.0/%EC%97%90%EC%9D%B4%ED%88%AC%EC%A7%80%EC%B2%B4-8ExtraBold.woff2") format("woff2")}
+:root{--font-head:"A2z","Pretendard","Noto Sans KR",system-ui,sans-serif;--font-body:"Pretendard","Noto Sans KR",system-ui,sans-serif;--yellow:#ebe400;--orange:#f4561c;--steel:#3a6178;--navy:#12384f;--ink:#0d2230;--paper:#fffde0}
 *{box-sizing:border-box}
-body{margin:0;background:var(--yellow);color:var(--ink);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;line-height:1.6}
+body{margin:0;background:var(--yellow);color:var(--ink);font-family:var(--font-body);line-height:1.6}
 .hero img{display:block;width:100%;max-height:340px;object-fit:cover;object-position:center}
 .tabs{display:flex;gap:6px;max-width:960px;margin:-1px auto 0;padding:10px 16px 0;position:sticky;top:0;background:var(--yellow);z-index:5}
 .tabs button{flex:1;font:inherit;font-weight:800;font-size:1rem;letter-spacing:.04em;padding:12px 8px;border:3px solid var(--navy);border-bottom:0;background:var(--steel);color:#fff;cursor:pointer;transform:skewX(-8deg)}
@@ -97,3 +100,7 @@ h3{margin:14px 0 6px;color:var(--navy)}
 .cta:hover,.cta:focus-visible{background:#ff6a33;outline:3px solid var(--navy);outline-offset:2px}
 .cta-label{font-size:.8rem;font-weight:800;letter-spacing:.1em;opacity:.95}
 .cta-title{font-size:1.25rem;font-weight:800}
+
+/* 큰 글씨(제목류)는 에이투지체 */
+h1,h2,h3,h4,.tabs button,.cta-title,.subtitle,.group,.pageinfo,.monthsel,.tag,.btn{font-family:var(--font-head)}
+h1,h2,h3,h4,.tabs button,.cta-title{font-weight:800}
