@@ -9,7 +9,7 @@ service cloud.firestore {
         && request.resource.data.name.size() >= 1
         && request.resource.data.name.size() <= 20
         && request.resource.data.slots is list
-        && request.resource.data.slots.size() <= 400;
+        && request.resource.data.slots.size() <= 5000;
       allow delete: if true;
     }
     match /{document=**} {

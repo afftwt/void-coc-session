@@ -48,3 +48,5 @@ h3{margin:14px 0 6px;color:var(--navy)}
 .pageinfo{font-weight:800;color:var(--navy)}
 .pager .btn{padding:6px 10px;white-space:nowrap}
 .pageinfo{font-size:.9rem;text-align:center}
+.monthrow{margin:6px 0}
+.monthsel{font:inherit;font-weight:800;padding:8px 10px;border:2px solid var(--navy);background:#fff;color:var(--navy)}

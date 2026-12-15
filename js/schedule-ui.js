@@ -44,9 +44,15 @@ export function renderSchedule(root, deps) {
 
   const PAGE = 7;
   const wide = window.matchMedia("(min-width: 800px)");
+  const months = [...new Set(SESSION.dates.map((d) => d.slice(0, 7)))];
+  const today = new Date();
+  const thisMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+  let monthIdx = Math.max(0, months.indexOf(thisMonth));
   let page = 0;
-  const pageCount = () => (wide.matches ? 1 : Math.ceil(SESSION.dates.length / PAGE));
-  const visibleDates = () => (wide.matches ? SESSION.dates : SESSION.dates.slice(page * PAGE, page * PAGE + PAGE));
+  const monthDates = () => SESSION.dates.filter((d) => d.startsWith(months[monthIdx]));
+  const pageCount = () => (wide.matches ? 1 : Math.ceil(monthDates().length / PAGE));
+  const visibleDates = () => (wide.matches ? monthDates() : monthDates().slice(page * PAGE, page * PAGE + PAGE));
+  const monthLabel = (m) => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`;
 
   // 시간이 세로, 날짜가 가로
   function buildTable(isHeat) {
@@ -71,6 +77,11 @@ export function renderSchedule(root, deps) {
   const prevBtn = el("button", { class: "btn secondary", type: "button" }, "◀ 이전");
   const nextBtn = el("button", { class: "btn secondary", type: "button" }, "다음 ▶");
   const pageInfo = el("span", { class: "pageinfo" });
+  const monthSel = el("select", { class: "monthsel", ariaLabel: "월 선택" });
+  for (const [i, m] of months.entries()) monthSel.append(el("option", { value: String(i) }, monthLabel(m)));
+  monthSel.addEventListener("change", () => { monthIdx = Number(monthSel.value); page = 0; renderTables(); });
+  const monthRow = el("div", { class: "monthrow" }, monthSel);
+  monthRow.hidden = months.length <= 1;
   pager.append(prevBtn, pageInfo, nextBtn);
 
   function renderTables() {
@@ -82,6 +93,7 @@ export function renderSchedule(root, deps) {
     heatWrap.append(buildTable(true));
     const ds = visibleDates();
     pageInfo.textContent = `${dateLabel(ds[0])} ~ ${dateLabel(ds[ds.length - 1])}`;
+    monthSel.value = String(monthIdx);
     pager.hidden = n <= 1;
     prevBtn.disabled = page === 0;
     nextBtn.disabled = page >= n - 1;
@@ -211,6 +223,7 @@ export function renderSchedule(root, deps) {
     el("p", {}, "닉네임을 입력하고 참가 가능한 칸을 눌러 표시한 뒤 저장하세요. (마우스는 드래그로 여러 칸 선택)"),
     el("div", { class: "sched-controls" }, nameInput, saveBtn, delBtn),
     status,
+    monthRow,
     pager,
     editWrap,
     el("h2", {}, "모두의 일정"),

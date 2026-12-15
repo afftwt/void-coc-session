@@ -12,6 +12,6 @@ export const firebaseConfig = {
 // 2) GM이 후보 날짜 범위와 시간대(시 단위, 24시간제)를 정합니다.
 export const SESSION = {
   id: "void-main",
-  dates: dateRange("2026-12-19", "2027-01-01"),
+  dates: dateRange("2026-12-19", "2027-03-31"),
   hours: Array.from({ length: 24 }, (_, i) => i), // 0~23시
 };
