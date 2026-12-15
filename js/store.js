@@ -1,5 +1,6 @@
 import { firebaseConfig, SESSION } from "./config.js";
 import { normalizeName } from "./schedule-logic.js";
+import { linkKey } from "./links-logic.js";
 
 const V = "10.14.1";
 let ctx = null;
@@ -15,7 +16,12 @@ async function load() {
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`),
   ]);
   const db = fs.getFirestore(initializeApp(firebaseConfig));
-  ctx = { fs, col: fs.collection(db, "sessions", SESSION.id, "responses"), db };
+  ctx = {
+    fs,
+    db,
+    col: fs.collection(db, "sessions", SESSION.id, "responses"),
+    linksCol: fs.collection(db, "sessions", SESSION.id, "links"),
+  };
   return ctx;
 }
 
@@ -42,6 +48,50 @@ export function subscribe(cb, onError = () => {}) {
       off = fs.onSnapshot(
         col,
         (snap) => cb(snap.docs.map((d) => ({ name: d.data().name, slots: d.data().slots || [] }))),
+        onError
+      );
+    })
+    .catch(onError);
+  return () => {
+    dead = true;
+    off();
+  };
+}
+
+// ----- 자료 공유(링크) -----
+// link: { url, title, description, image, site, memo, addedBy }
+export async function addLink(link) {
+  const addedBy = normalizeName(link.addedBy);
+  if (!addedBy) throw new Error("닉네임을 입력해 주세요.");
+  const { fs, linksCol } = await load();
+  const ref = fs.doc(linksCol, linkKey(link.url));
+  if ((await fs.getDoc(ref)).exists()) throw new Error("이미 추가된 링크예요.");
+  await fs.setDoc(ref, {
+    url: link.url,
+    title: link.title || "",
+    description: link.description || "",
+    image: link.image || "",
+    site: link.site || "",
+    memo: link.memo || "",
+    addedBy,
+    createdAt: Date.now(),
+  });
+}
+
+export async function deleteLink(id) {
+  const { fs, linksCol } = await load();
+  await fs.deleteDoc(fs.doc(linksCol, id));
+}
+
+export function subscribeLinks(cb, onError = () => {}) {
+  let off = () => {};
+  let dead = false;
+  load()
+    .then(({ fs, linksCol }) => {
+      if (dead) return;
+      off = fs.onSnapshot(
+        linksCol,
+        (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
         onError
       );
     })

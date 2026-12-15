@@ -3,7 +3,7 @@
 body{margin:0;background:var(--yellow);color:var(--ink);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;line-height:1.6}
 .hero img{display:block;width:100%;max-height:340px;object-fit:cover;object-position:center}
 .tabs{display:flex;gap:6px;max-width:960px;margin:-1px auto 0;padding:10px 16px 0;position:sticky;top:0;background:var(--yellow);z-index:5}
-.tabs button{flex:1;font:inherit;font-weight:800;font-size:1.05rem;letter-spacing:.04em;padding:12px 8px;border:3px solid var(--navy);border-bottom:0;background:var(--steel);color:#fff;cursor:pointer;transform:skewX(-8deg)}
+.tabs button{flex:1;font:inherit;font-weight:800;font-size:1rem;letter-spacing:.04em;padding:12px 8px;border:3px solid var(--navy);border-bottom:0;background:var(--steel);color:#fff;cursor:pointer;transform:skewX(-8deg)}
 .tabs button[aria-selected="true"]{background:var(--orange);color:#fff}
 .tabs button:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 main{max-width:960px;margin:0 auto;padding:0 16px 40px}
@@ -75,3 +75,20 @@ h3{margin:14px 0 6px;color:var(--navy)}
 .acc>:last-child{margin-bottom:14px}
 .law h4{margin:12px 14px 4px;color:var(--navy)}
 .law p{margin:6px 0}
+/* 자료 공유 */
+.link-form{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.link-form input{font:inherit;padding:10px;border:2px solid var(--navy);background:#fff;width:100%}
+.link-form .sched-controls{margin:0}
+.linklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:10px}
+.linkcard{position:relative;background:#fff;border:2px solid var(--steel)}
+.lc-link{display:block;color:inherit;text-decoration:none;font-weight:400;height:100%}
+.lc-link:hover,.lc-link:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+.lc-img{display:block;width:100%;max-height:180px;object-fit:cover;background:var(--navy)}
+.lc-body{padding:10px 12px 12px}
+.lc-site{font-size:.75rem;font-weight:800;color:var(--orange);text-transform:uppercase;letter-spacing:.04em}
+.lc-title{font-weight:800;color:var(--navy);margin:2px 0 4px;overflow-wrap:anywhere}
+.lc-desc{font-size:.9rem;overflow-wrap:anywhere}
+.lc-memo{margin-top:6px;padding:4px 8px;background:var(--paper);border-left:4px solid var(--orange);font-size:.9rem;overflow-wrap:anywhere}
+.lc-meta{margin-top:8px;font-size:.78rem;color:var(--steel);font-weight:700}
+.lc-del{position:absolute;top:6px;right:6px;width:28px;height:28px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:800;cursor:pointer;line-height:1}
+.lc-del:hover{background:var(--orange);color:#fff}

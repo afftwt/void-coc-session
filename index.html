@@ -16,6 +16,7 @@
   <nav class="tabs" role="tablist" aria-label="페이지 탭">
     <button role="tab" data-tab="overview" id="btn-overview">개요</button>
     <button role="tab" data-tab="schedule" id="btn-schedule">일정</button>
+    <button role="tab" data-tab="links" id="btn-links">자료</button>
   </nav>
 
   <main>
@@ -165,6 +166,13 @@
     <section id="tab-schedule" class="panel" role="tabpanel" aria-labelledby="btn-schedule" hidden>
       <h1>일정 조율</h1>
       <div id="schedule-root"></div>
+    </section>
+
+    <!-- ===== 자료 공유 탭 ===== -->
+    <section id="tab-links" class="panel" role="tabpanel" aria-labelledby="btn-links" hidden>
+      <h1>자료 공유</h1>
+      <p class="hint">참고하면 좋을 링크(트위터 등)를 올려 주세요. 누구나 추가할 수 있고, 카드를 누르면 원본으로 이동해요.</p>
+      <div id="links-root"></div>
     </section>
   </main>
 

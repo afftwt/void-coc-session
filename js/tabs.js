@@ -1,4 +1,4 @@
-const NAMES = ["overview", "schedule"];
+const NAMES = ["overview", "schedule", "links"];
 
 export function initTabs() {
   const buttons = [...document.querySelectorAll("[data-tab]")];

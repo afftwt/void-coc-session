@@ -12,6 +12,24 @@ service cloud.firestore {
         && request.resource.data.slots.size() <= 5000;
       allow delete: if true;
     }
+    match /sessions/{sid}/links/{lid} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['url', 'title', 'description', 'image', 'site', 'memo', 'addedBy', 'createdAt'])
+        && request.resource.data.url is string
+        && request.resource.data.url.matches('^https?://.*')
+        && request.resource.data.url.size() <= 2000
+        && request.resource.data.title is string && request.resource.data.title.size() <= 300
+        && request.resource.data.description is string && request.resource.data.description.size() <= 1000
+        && request.resource.data.image is string && request.resource.data.image.size() <= 2000
+        && (request.resource.data.image == '' || request.resource.data.image.matches('^https://.*'))
+        && request.resource.data.site is string && request.resource.data.site.size() <= 100
+        && request.resource.data.memo is string && request.resource.data.memo.size() <= 200
+        && request.resource.data.addedBy is string
+        && request.resource.data.addedBy.size() >= 1 && request.resource.data.addedBy.size() <= 20
+        && request.resource.data.createdAt is number;
+      allow update: if false;
+      allow delete: if true;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
