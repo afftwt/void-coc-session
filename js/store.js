@@ -21,6 +21,7 @@ async function load() {
     db,
     col: fs.collection(db, "sessions", SESSION.id, "responses"),
     linksCol: fs.collection(db, "sessions", SESSION.id, "links"),
+    charsCol: fs.collection(db, "sessions", SESSION.id, "characters"),
   };
   return ctx;
 }
@@ -92,6 +93,36 @@ export function subscribeLinks(cb, onError = () => {}) {
       off = fs.onSnapshot(
         linksCol,
         (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+        onError
+      );
+    })
+    .catch(onError);
+  return () => {
+    dead = true;
+    off();
+  };
+}
+
+// ----- 캐릭터 -----
+// ho: "ho1".."ho4", fields: { name?, gender?, age?, height?, tags?, standing?, nanagom? } (일부만 보내도 됨. 나머지는 유지)
+export async function saveCharacter(ho, fields) {
+  const { fs, charsCol } = await load();
+  await fs.setDoc(fs.doc(charsCol, ho), { ...fields, updatedAt: Date.now() }, { merge: true });
+}
+
+export function subscribeCharacters(cb, onError = () => {}) {
+  let off = () => {};
+  let dead = false;
+  load()
+    .then(({ fs, charsCol }) => {
+      if (dead) return;
+      off = fs.onSnapshot(
+        charsCol,
+        (snap) => {
+          const byId = {};
+          for (const d of snap.docs) byId[d.id] = d.data();
+          cb(byId);
+        },
         onError
       );
     })

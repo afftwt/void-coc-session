@@ -104,3 +104,24 @@ h3{margin:14px 0 6px;color:var(--navy)}
 /* 큰 글씨(제목류)는 에이투지체 */
 h1,h2,h3,h4,.tabs button,.cta-title,.subtitle,.group,.pageinfo,.monthsel,.tag,.btn{font-family:var(--font-head)}
 h1,h2,h3,h4,.tabs button,.cta-title{font-weight:800}
+/* 캐릭터 */
+.char-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:10px}
+.char h3{margin:0 0 10px;color:var(--navy);font-size:1.1rem}
+.char-imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.slot{margin:0}
+.slot-box{display:block;width:100%;aspect-ratio:3/4;padding:0;border:2px dashed var(--steel);background:#fff;cursor:pointer;overflow:hidden;position:relative}
+.slot-box:hover,.slot-box:focus-visible{border-color:var(--orange);outline:none}
+.slot-box img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+.slot-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--steel);text-align:center;padding:6px}
+.slot figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px;font-size:.85rem;font-weight:800;color:var(--navy)}
+.slot-del{font:inherit;font-size:.75rem;font-weight:700;padding:2px 8px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.slot-del:hover{background:var(--orange);color:#fff}
+.profile{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+.profile dd.empty{color:#8a98a2}
+.hashtags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.hashtags li{background:var(--navy);color:#fff;padding:1px 10px;font-weight:700;font-size:.9rem}
+.char-actions{display:flex;gap:8px;margin-top:12px}
+.profile-form{display:flex;flex-direction:column;gap:8px}
+.profile-form label{display:flex;flex-direction:column;gap:2px;font-weight:800;color:var(--steel);font-size:.85rem}
+.profile-form input{font:inherit;font-weight:400;padding:8px 10px;border:2px solid var(--navy);background:#fff;color:var(--ink);width:100%}
+.taginputs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
