@@ -1,5 +1,5 @@
 import { SESSION } from "./config.js";
-import { buildSlots, tally, availableFor, normalizeName } from "./schedule-logic.js";
+import { buildSlots, tally, normalizeName, matchRoster, findRanges } from "./schedule-logic.js";
 
 const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -35,12 +35,14 @@ export function renderSchedule(root, deps) {
   const selected = new Set();
   let responses = [];
 
-  const nameInput = el("input", { type: "text", maxLength: 20, placeholder: "닉네임 (PL 이름)", ariaLabel: "닉네임" });
+  const nameInput = el("input", { type: "text", maxLength: 20, placeholder: "닉네임 (예: 싹노)", ariaLabel: "닉네임", list: "roster-names" });
+  const rosterList = el("datalist", { id: "roster-names" });
+  for (const m of SESSION.roster) rosterList.append(el("option", { value: m.name }, `${m.name}(${m.role})`));
   const saveBtn = el("button", { class: "btn", type: "button" }, "저장");
   const delBtn = el("button", { class: "btn secondary", type: "button" }, "내 응답 삭제");
   const status = el("p", { class: "status", role: "status" });
   const who = el("div", { class: "who" }, "칸에 마우스를 올리거나 누르면 가능한 사람이 표시됩니다.");
-  const allBox = el("div");
+  const reco = el("section", { class: "reco" });
 
   const PAGE = 7;
   const wide = window.matchMedia("(min-width: 800px)");
@@ -142,27 +144,96 @@ export function renderSchedule(root, deps) {
   }
 
   // ----- 집계 -----
+  function respondedData() {
+    return matchRoster(responses, SESSION.roster).members
+      .filter((m) => m.response)
+      .map((m) => ({ name: m.name, slots: m.response.slots }));
+  }
+
   function renderHeat() {
     const t = tally(responses);
     const total = responses.length;
-    const everyone = new Set(availableFor(responses, slotKeys, SESSION.players));
+    const data = respondedData();
+    const common = new Set(); // 응답한 명단 멤버 전원이 가능한 칸 (2명 이상 응답했을 때)
+    if (data.length >= 2) {
+      for (const r of findRanges(data, slotKeys, 0)) for (let h = r.start; h < r.end; h++) common.add(`${r.date}@${h}`);
+    }
     for (const td of heatWrap.querySelectorAll("td.heat-cell")) {
       const names = t.get(td.dataset.slot) || [];
       td.textContent = names.length ? String(names.length) : "";
       td.style.background = total && names.length ? `rgba(244,86,28,${0.15 + 0.85 * (names.length / total)})` : "";
-      td.classList.toggle("all", everyone.has(td.dataset.slot));
+      td.classList.toggle("all", common.has(td.dataset.slot));
     }
-    allBox.textContent = "";
-    allBox.append(el("h3", {}, `${SESSION.players}명 모두 가능한 시간 (응답 ${total}명)`));
-    if (!everyone.size) {
-      allBox.append(el("p", {}, total < SESSION.players ? `아직 ${SESSION.players}명이 모두 응답하지 않았어요.` : `${SESSION.players}명이 모두 가능한 시간이 아직 없어요.`));
-    } else {
-      const ul = el("ul", { class: "chips" });
-      for (const k of slotKeys.filter((k) => everyone.has(k))) {
-        const [d, h] = k.split("@");
-        ul.append(el("li", {}, `${dateLabel(d)} ${hourLabel(Number(h))}`));
+  }
+
+  // ----- 추천 일정 -----
+  const MAX_ITEMS = 10;
+  const minSel = el("select", { class: "monthsel", ariaLabel: "최소 연속 시간" });
+  for (let h = 1; h <= 6; h++) minSel.append(el("option", { value: String(h) }, `${h}시간 이상`));
+  minSel.value = String(SESSION.minHours);
+  minSel.addEventListener("change", renderReco);
+
+  function gotoDate(d) {
+    const mi = months.indexOf(d.slice(0, 7));
+    if (mi < 0) return;
+    monthIdx = mi;
+    page = wide.matches ? 0 : Math.floor(monthDates().indexOf(d) / PAGE);
+    renderTables();
+    heatWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function rangeItem(r, rank, withMissing) {
+    const b = el("button", { class: "reco-item", type: "button", title: "이 날짜의 시간표 보기" });
+    if (rank) b.append(el("span", { class: "reco-rank" }, String(rank)));
+    b.append(el("span", { class: "reco-when" }, `${dateLabel(r.date)} ${r.start}~${r.end}시`), el("span", { class: "reco-len" }, `${r.hours}시간`));
+    if (withMissing) b.append(el("span", { class: "reco-miss" }, `빠지는 사람: ${r.missing.join(", ")}`));
+    b.addEventListener("click", () => gotoDate(r.date));
+    return b;
+  }
+
+  function renderReco() {
+    reco.textContent = "";
+    const { members, extras } = matchRoster(responses, SESSION.roster);
+    const got = members.filter((m) => m.response);
+    const pending = members.filter((m) => !m.response);
+
+    const chips = el("ul", { class: "who-chips" });
+    for (const m of members) chips.append(el("li", { class: m.response ? "ok" : "wait" }, `${m.response ? "✔" : "✖"} ${m.name}(${m.role})`));
+    reco.append(
+      el("h2", {}, "추천 일정"),
+      el("p", { class: "reco-sub" }, `응답 현황 ${got.length}/${members.length}`),
+      chips
+    );
+    if (extras.length) {
+      reco.append(el("p", { class: "reco-note" }, `명단에 없는 닉네임: ${extras.map((r) => r.name).join(", ")} — 닉네임에 이름(예: 메이)이 들어 있어야 집계돼요.`));
+    }
+    if (got.length < 2) {
+      reco.append(el("p", {}, "2명 이상 응답하면 겹치는 시간을 추천해 드려요."));
+      return;
+    }
+
+    const data = got.map((m) => ({ name: m.name, slots: m.response.slots }));
+    const min = Number(minSel.value);
+    reco.append(el("label", { class: "reco-min" }, "연속 ", minSel, " 구간만 보기"));
+
+    const full = findRanges(data, slotKeys, 0).filter((r) => r.hours >= min);
+    reco.append(
+      el("h3", {}, pending.length ? `지금까지 응답한 ${got.length}명이 모두 가능한 시간 (응답 전: ${pending.map((m) => m.name).join(", ")})` : `${members.length}명 모두 가능한 시간`)
+    );
+    if (!full.length) reco.append(el("p", {}, "조건에 맞는 시간이 아직 없어요."));
+    const list = el("div", { class: "reco-list" });
+    full.slice(0, MAX_ITEMS).forEach((r, i) => list.append(rangeItem(r, i + 1, false)));
+    reco.append(list);
+    if (full.length > MAX_ITEMS) reco.append(el("p", { class: "reco-note" }, `외 ${full.length - MAX_ITEMS}개 구간이 더 있어요. 최소 연속 시간을 늘려 보세요.`));
+
+    if (got.length >= 3) {
+      const near = findRanges(data, slotKeys, 1).filter((r) => r.hours >= min);
+      if (near.length) {
+        reco.append(el("h3", {}, "아깝게 1명만 빠지는 후보"));
+        const nl = el("div", { class: "reco-list" });
+        near.slice(0, 6).forEach((r) => nl.append(rangeItem(r, 0, true)));
+        reco.append(nl);
       }
-      allBox.append(ul);
     }
   }
   function showWho(td) {
@@ -220,21 +291,24 @@ export function renderSchedule(root, deps) {
   });
 
   root.append(
-    el("p", {}, "닉네임을 입력하고 참가 가능한 칸을 눌러 표시한 뒤 저장하세요. (마우스는 드래그로 여러 칸 선택)"),
-    el("div", { class: "sched-controls" }, nameInput, saveBtn, delBtn),
+    reco,
+    el("h2", { class: "sec" }, "내 일정 체크"),
+    el("p", {}, `닉네임을 입력하고 참가 가능한 칸을 눌러 표시한 뒤 저장하세요. (마우스는 드래그로 여러 칸 선택) 닉네임에는 내 이름(${SESSION.roster.map((m) => m.name).join(" / ")})이 들어가야 추천에 집계돼요.`),
+    el("div", { class: "sched-controls" }, nameInput, rosterList, saveBtn, delBtn),
     status,
     monthRow,
     pager,
     editWrap,
     el("h2", {}, "모두의 일정"),
     who,
-    heatWrap,
-    allBox
+    heatWrap
   );
   renderTables();
+  renderReco();
   subscribe((rs) => {
     responses = rs.slice().sort((a, b) => a.name.localeCompare(b.name));
     renderHeat();
+    renderReco();
   }, (err) => {
     status.textContent = "연결 오류: " + (err && err.message ? err.message : err);
   });

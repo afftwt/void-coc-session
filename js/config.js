@@ -9,10 +9,21 @@ export const firebaseConfig = {
   appId: "1:564012483320:web:2432b75473d85ec651f10d",
 };
 
-// 2) GM이 후보 날짜 범위와 시간대(시 단위, 24시간제)를 정합니다.
+// 2) 세션 참가자 명단. 일정 탭에서 닉네임에 이 이름이 들어 있으면 해당 사람의 응답으로 집계합니다.
+export const ROSTER = [
+  { name: "메이", role: "GM" },
+  { name: "싹노", role: "HO1" },
+  { name: "사모", role: "HO2" },
+  { name: "써니", role: "HO3" },
+  { name: "륙가", role: "HO4" },
+];
+
+// 3) GM이 후보 날짜 범위와 시간대(시 단위, 24시간제)를 정합니다.
 export const SESSION = {
   id: "void-main",
-  players: 5, // 세션에 필요한 PL 수. 이 인원이 모두 가능한 시간을 "가능한 시간"으로 표시
+  roster: ROSTER,
+  players: ROSTER.length, // 정원(GM 포함)
+  minHours: 2, // 추천 일정에 기본으로 보여줄 최소 연속 시간
   dates: dateRange("2026-12-19", "2027-03-31"),
   hours: Array.from({ length: 24 }, (_, i) => i), // 0~23시
 };
