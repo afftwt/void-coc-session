@@ -35,7 +35,8 @@ export function renderSchedule(root, deps) {
   const selected = new Set();
   let responses = [];
 
-  const nameInput = el("input", { type: "text", maxLength: 20, placeholder: "닉네임 (예: 싹노)", ariaLabel: "닉네임", list: "roster-names" });
+  const nameInput = el("input", { type: "text", maxLength: 20, placeholder: "닉네임 (예: 싹노)", ariaLabel: "닉네임" });
+  nameInput.setAttribute("list", "roster-names"); // input.list는 읽기 전용이라 속성으로 지정
   const rosterList = el("datalist", { id: "roster-names" });
   for (const m of SESSION.roster) rosterList.append(el("option", { value: m.name }, `${m.name}(${m.role})`));
   const saveBtn = el("button", { class: "btn", type: "button" }, "저장");
