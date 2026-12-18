@@ -50,17 +50,13 @@ export function renderSchedule(root, deps) {
   const months = [...new Set(SESSION.dates.map((d) => d.slice(0, 7)))];
   const today = new Date();
   const thisMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-  let monthIdx = Math.max(0, months.indexOf(thisMonth));
-  let page = 0;
-  const monthDates = () => SESSION.dates.filter((d) => d.startsWith(months[monthIdx]));
-  const pageCount = () => (wide.matches ? 1 : Math.ceil(monthDates().length / PAGE));
-  const visibleDates = () => (wide.matches ? monthDates() : monthDates().slice(page * PAGE, page * PAGE + PAGE));
+  const startMonth = Math.max(0, months.indexOf(thisMonth));
   const monthLabel = (m) => `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`;
+  const datesOf = (mi) => SESSION.dates.filter((d) => d.startsWith(months[mi]));
 
   // 시간이 세로, 날짜가 가로
-  function buildTable(isHeat) {
+  function buildTable(isHeat, dates) {
     const t = el("table", { class: "slots" + (isHeat ? " heat" : "") });
-    const dates = visibleDates();
     const head = el("tr", {}, el("th", { class: "rowh" }, ""));
     for (const d of dates) head.append(el("th", {}, dateLabel(d).replace("(", "\n(")));
     t.append(head);
@@ -74,37 +70,56 @@ export function renderSchedule(root, deps) {
     return t;
   }
 
-  const editWrap = el("div", { class: "gridwrap" });
-  const heatWrap = el("div", { class: "gridwrap" });
-  const pager = el("div", { class: "pager" });
-  const prevBtn = el("button", { class: "btn secondary", type: "button" }, "◀ 이전");
-  const nextBtn = el("button", { class: "btn secondary", type: "button" }, "다음 ▶");
-  const pageInfo = el("span", { class: "pageinfo" });
-  const monthSel = el("select", { class: "monthsel", ariaLabel: "월 선택" });
-  for (const [i, m] of months.entries()) monthSel.append(el("option", { value: String(i) }, monthLabel(m)));
-  monthSel.addEventListener("change", () => { monthIdx = Number(monthSel.value); page = 0; renderTables(); });
-  const monthRow = el("div", { class: "monthrow" }, monthSel);
-  monthRow.hidden = months.length <= 1;
-  pager.append(prevBtn, pageInfo, nextBtn);
+  // 월 선택 + 주 넘기기가 달린 시간표 하나. "내 일정 체크"와 "모두의 일정"이 각자 독립적으로 가진다.
+  function makeView(isHeat, onRender) {
+    const v = { monthIdx: startMonth, page: 0, wrap: el("div", { class: "gridwrap" }) };
+    const monthSel = el("select", { class: "monthsel", ariaLabel: isHeat ? "모두의 일정 월 선택" : "내 일정 월 선택" });
+    for (const [i, m] of months.entries()) monthSel.append(el("option", { value: String(i) }, monthLabel(m)));
+    const monthRow = el("div", { class: "monthrow" }, monthSel);
+    monthRow.hidden = months.length <= 1;
+    const prevBtn = el("button", { class: "btn secondary", type: "button" }, "◀ 이전");
+    const nextBtn = el("button", { class: "btn secondary", type: "button" }, "다음 ▶");
+    const pageInfo = el("span", { class: "pageinfo" });
+    const pager = el("div", { class: "pager" }, prevBtn, pageInfo, nextBtn);
+    v.nav = el("div", { class: "viewnav" }, monthRow, pager);
 
-  function renderTables() {
-    const n = pageCount();
-    page = Math.min(page, n - 1);
-    editWrap.textContent = "";
-    heatWrap.textContent = "";
-    editWrap.append(buildTable(false));
-    heatWrap.append(buildTable(true));
-    const ds = visibleDates();
-    pageInfo.textContent = `${dateLabel(ds[0])} ~ ${dateLabel(ds[ds.length - 1])}`;
-    monthSel.value = String(monthIdx);
-    pager.hidden = n <= 1;
-    prevBtn.disabled = page === 0;
-    nextBtn.disabled = page >= n - 1;
-    applySelectionToGrid();
-    renderHeat();
+    const monthDates = () => datesOf(v.monthIdx);
+    const pageCount = () => (wide.matches ? 1 : Math.ceil(monthDates().length / PAGE));
+    v.render = () => {
+      const n = pageCount();
+      v.page = Math.min(v.page, n - 1);
+      const dates = wide.matches ? monthDates() : monthDates().slice(v.page * PAGE, v.page * PAGE + PAGE);
+      v.wrap.textContent = "";
+      v.wrap.append(buildTable(isHeat, dates));
+      pageInfo.textContent = `${dateLabel(dates[0])} ~ ${dateLabel(dates[dates.length - 1])}`;
+      monthSel.value = String(v.monthIdx);
+      pager.hidden = n <= 1;
+      prevBtn.disabled = v.page === 0;
+      nextBtn.disabled = v.page >= n - 1;
+      onRender();
+    };
+    v.goto = (d) => {
+      const mi = months.indexOf(d.slice(0, 7));
+      if (mi < 0) return;
+      v.monthIdx = mi;
+      v.page = wide.matches ? 0 : Math.floor(datesOf(mi).indexOf(d) / PAGE);
+      v.render();
+    };
+    monthSel.addEventListener("change", () => {
+      v.monthIdx = Number(monthSel.value);
+      v.page = 0;
+      v.render();
+    });
+    prevBtn.addEventListener("click", () => { v.page--; v.render(); });
+    nextBtn.addEventListener("click", () => { v.page++; v.render(); });
+    return v;
   }
-  prevBtn.addEventListener("click", () => { page--; renderTables(); });
-  nextBtn.addEventListener("click", () => { page++; renderTables(); });
+
+  const editView = makeView(false, () => applySelectionToGrid());
+  const heatView = makeView(true, () => renderHeat());
+  const editWrap = editView.wrap;
+  const heatWrap = heatView.wrap;
+  const renderTables = () => { editView.render(); heatView.render(); };
   wide.addEventListener("change", renderTables);
 
   // ----- 내 선택 격자 (클릭 토글 + 마우스 드래그) -----
@@ -175,11 +190,7 @@ export function renderSchedule(root, deps) {
   minSel.addEventListener("change", renderReco);
 
   function gotoDate(d) {
-    const mi = months.indexOf(d.slice(0, 7));
-    if (mi < 0) return;
-    monthIdx = mi;
-    page = wide.matches ? 0 : Math.floor(monthDates().indexOf(d) / PAGE);
-    renderTables();
+    heatView.goto(d);
     heatWrap.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -297,10 +308,10 @@ export function renderSchedule(root, deps) {
     el("p", {}, `닉네임을 입력하고 참가 가능한 칸을 눌러 표시한 뒤 저장하세요. (마우스는 드래그로 여러 칸 선택) 닉네임에는 내 이름(${SESSION.roster.map((m) => m.name).join(" / ")})이 들어가야 추천에 집계돼요.`),
     el("div", { class: "sched-controls" }, nameInput, rosterList, saveBtn, delBtn),
     status,
-    monthRow,
-    pager,
+    editView.nav,
     editWrap,
     el("h2", {}, "모두의 일정"),
+    heatView.nav,
     who,
     heatWrap
   );
